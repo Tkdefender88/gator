@@ -6,14 +6,20 @@ package database
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 type Querier interface {
 	CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, error)
+	CreateFeedFollow(ctx context.Context, arg CreateFeedFollowParams) (CreateFeedFollowRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	GetFeedByURL(ctx context.Context, url string) (Feed, error)
+	GetFollowsByUser(ctx context.Context, userID uuid.UUID) ([]GetFollowsByUserRow, error)
 	GetUser(ctx context.Context, name string) (User, error)
 	ListFeeds(ctx context.Context) ([]ListFeedsRow, error)
 	ListUsers(ctx context.Context) ([]string, error)
+	RemoveFeedFollow(ctx context.Context, arg RemoveFeedFollowParams) error
 	ResetDB(ctx context.Context) error
 }
 

@@ -2,13 +2,15 @@ package main
 
 import "fmt"
 
+type CommandHandler func(*State, Command) error
+
 type Command struct {
 	Name string
 	Args []string
 }
 
 type Commands struct {
-	commands map[string]func(*State, Command) error
+	commands map[string]CommandHandler
 }
 
 func (c *Commands) Run(state *State, cmd Command) error {
@@ -19,6 +21,6 @@ func (c *Commands) Run(state *State, cmd Command) error {
 	return fn(state, cmd)
 }
 
-func (c *Commands) Register(name string, fn func(*State, Command) error) {
+func (c *Commands) Register(name string, fn CommandHandler) {
 	c.commands[name] = fn
 }

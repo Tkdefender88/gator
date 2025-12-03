@@ -37,15 +37,18 @@ func main() {
 	}
 
 	commands := &Commands{
-		commands: make(map[string]func(*State, Command) error),
+		commands: make(map[string]CommandHandler),
 	}
 	commands.Register("login", loginHandler)
 	commands.Register("register", registerHandler)
 	commands.Register("reset", resetDBHandler)
 	commands.Register("users", listUsersHandler)
 	commands.Register("agg", aggregateHandler)
-	commands.Register("addfeed", addFeedHandler)
+	commands.Register("addfeed", loggedInMiddleware(addFeedHandler))
 	commands.Register("feeds", listFeedsHandler)
+	commands.Register("follow", loggedInMiddleware(followHandler))
+	commands.Register("following", loggedInMiddleware(followingHandler))
+	commands.Register("unfollow", loggedInMiddleware(unfollowfhandler))
 
 	args := os.Args[1:]
 	if len(args) == 0 {
