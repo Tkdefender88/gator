@@ -43,6 +43,9 @@ func main() {
 	commands.Register("register", registerHandler)
 	commands.Register("reset", resetDBHandler)
 	commands.Register("users", listUsersHandler)
+	commands.Register("agg", aggregateHandler)
+	commands.Register("addfeed", addFeedHandler)
+	commands.Register("feeds", listFeedsHandler)
 
 	args := os.Args[1:]
 	if len(args) == 0 {

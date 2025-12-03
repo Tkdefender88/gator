@@ -80,3 +80,14 @@ func listUsersHandler(state *State, cmd Command) error {
 
 	return nil
 }
+
+func aggregateHandler(state *State, cmd Command) error {
+	feed, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
+	if err != nil {
+		return fmt.Errorf("failed to aggregate: %w", err)
+	}
+
+	fmt.Printf("%v+\n", feed)
+
+	return nil
+}
