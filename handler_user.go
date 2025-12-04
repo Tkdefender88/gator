@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/Tkdefender88/gator/internal/database"
@@ -81,13 +82,55 @@ func listUsersHandler(state *State, cmd Command) error {
 	return nil
 }
 
-func aggregateHandler(state *State, cmd Command) error {
-	feed, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
-	if err != nil {
-		return fmt.Errorf("failed to aggregate: %w", err)
+func browseHandler(state *State, cmd Command, user database.User) error {
+	ctx := context.Background()
+
+	postsCount := 2
+	if len(cmd.Args) == 1 {
+		var err error
+		postsCount, err = strconv.Atoi(cmd.Args[0])
+		if err != nil {
+			return fmt.Errorf("failed to parse posts count: %w", err)
+		}
 	}
 
-	fmt.Printf("%v+\n", feed)
+	posts, err := state.queries.GetPostsForUser(ctx, database.GetPostsForUserParams{
+		UserID: user.ID,
+		Limit:  int32(postsCount),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to get posts: %w", err)
+	}
+
+	for _, post := range posts {
+		fmt.Printf("%s from %s\n", post.PublishedAt.Format("Mon Jan 2"), post.FeedName)
+		fmt.Printf("--- %s ---\n", post.Title)
+		fmt.Printf("\t%v\n", post.Description)
+		fmt.Printf("\tLink: %s\n", post.Url)
+		fmt.Printf("\n")
+	}
 
 	return nil
+}
+
+func aggregateHandler(state *State, cmd Command) error {
+	if len(cmd.Args) != 1 {
+		return fmt.Errorf("invalid number of arguments")
+	}
+
+	interval := cmd.Args[0]
+	intervalDuration, err := time.ParseDuration(interval)
+	if err != nil {
+		return fmt.Errorf("failed to parse duration: %w", err)
+	}
+
+	ticker := time.NewTicker(intervalDuration)
+	defer ticker.Stop()
+
+	for ; ; <-ticker.C {
+		err := scrapeFeeds(state)
+		if err != nil {
+			fmt.Printf("failed to scrape feeds: %v\n", err)
+		}
+	}
 }

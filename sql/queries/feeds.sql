@@ -29,3 +29,9 @@ where ff.user_id = $1;
 
 -- name: RemoveFeedFollow :exec
 delete from feed_follows where feed_id = $1 and user_id = $2;
+
+-- name: MarkFeedFetched :exec
+update feeds set last_fetched = $1 where id = $2;
+
+-- name: GetNextFeedToFetch :one
+select * from feeds order by last_fetched nulls first limit 1;
